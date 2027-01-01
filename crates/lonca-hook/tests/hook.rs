@@ -14,6 +14,11 @@ const EVENT: &str = r#"{
   "tool_input": { "command": "echo hi" }
 }"#;
 
+/// Pipe names are shared by the whole computer, so parallel test runs need their own.
+fn pipe(test: &str) -> String {
+    format!("lonca-test-{test}-{}", std::process::id())
+}
+
 fn run_hook(pipe: &str, stdin: &str) -> Output {
     let mut hook = Command::new(env!("CARGO_BIN_EXE_lonca-hook"))
         .arg("CLAUDE_CODE")
@@ -57,19 +62,36 @@ fn assert_no_decision(output: &Output) {
 #[test]
 fn closed_lonca_gives_no_decision() {
     let started = Instant::now();
-    assert_no_decision(&run_hook("lonca-test-closed", EVENT));
+    assert_no_decision(&run_hook(&pipe("closed"), EVENT));
+    assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
+fn busy_lonca_gives_no_decision() {
+    let pipe = pipe("busy");
+    let _listener = ListenerOptions::new()
+        .name(pipe.as_str().to_ns_name::<GenericNamespaced>().unwrap())
+        .create_sync()
+        .unwrap();
+    // Takes the only free instance; the listener never accepts, so no other one appears.
+    let _first =
+        LocalSocketStream::connect(pipe.as_str().to_ns_name::<GenericNamespaced>().unwrap())
+            .unwrap();
+
+    let started = Instant::now();
+    assert_no_decision(&run_hook(&pipe, EVENT));
     assert!(started.elapsed() < Duration::from_secs(5));
 }
 
 #[test]
 fn unreadable_event_gives_no_decision() {
-    assert_no_decision(&run_hook("lonca-test-unreadable", "not json"));
+    assert_no_decision(&run_hook(&pipe("unreadable"), "not json"));
 }
 
 #[test]
 fn forwards_the_event_and_applies_no_decision() {
     let (request, output) = exchange(
-        "lonca-test-forward",
+        &pipe("forward"),
         "{\"v\":1,\"outcome\":\"NO_DECISION\",\"reason\":null,\"stop\":false}\n",
     );
     assert_no_decision(&output);
@@ -87,7 +109,7 @@ fn forwards_the_event_and_applies_no_decision() {
 #[test]
 fn other_protocol_version_gives_no_decision() {
     let (_, output) = exchange(
-        "lonca-test-version",
+        &pipe("version"),
         "{\"v\":2,\"outcome\":\"DENIED\",\"reason\":null,\"stop\":false}\n",
     );
     assert_no_decision(&output);
@@ -96,7 +118,7 @@ fn other_protocol_version_gives_no_decision() {
 #[test]
 fn decision_that_cannot_be_applied_blocks() {
     let (_, output) = exchange(
-        "lonca-test-denied",
+        &pipe("denied"),
         "{\"v\":1,\"outcome\":\"DENIED\",\"reason\":null,\"stop\":false}\n",
     );
     assert_eq!(output.status.code(), Some(2));

@@ -77,6 +77,11 @@ mod tests {
 
     const EVENT: &str = r#"{"v":1,"event_id":"0197","agent_kind":"CLAUDE_CODE","hook_event":"PreToolUse","launch_id":null,"messaging":null,"payload":{}}"#;
 
+    /// Pipe names are shared by the whole computer, so parallel test runs need their own.
+    fn pipe(test: &str) -> String {
+        format!("lonca-test-{test}-{}", std::process::id())
+    }
+
     async fn send(pipe: &str, request: &str) -> String {
         let stream = Stream::connect(pipe.to_ns_name::<GenericNamespaced>().unwrap())
             .await
@@ -102,10 +107,11 @@ mod tests {
 
     #[tokio::test]
     async fn hands_over_the_request_and_returns_the_answer() {
+        let pipe = pipe("serve");
         let (handle, requests) = recorder();
-        serve("lonca-test-serve", handle).unwrap();
+        serve(&pipe, handle).unwrap();
 
-        let answer = send("lonca-test-serve", &format!("{EVENT}\n")).await;
+        let answer = send(&pipe, &format!("{EVENT}\n")).await;
 
         let answer: HookResponse = serde_json::from_str(&answer).unwrap();
         assert_eq!(answer, HookResponse::no_decision());
@@ -114,23 +120,22 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_unknown_requests_and_keeps_serving() {
+        let pipe = pipe("reject");
         let (handle, requests) = recorder();
-        serve("lonca-test-reject", handle).unwrap();
+        serve(&pipe, handle).unwrap();
 
-        assert_eq!(send("lonca-test-reject", "not json\n").await, "");
+        assert_eq!(send(&pipe, "not json\n").await, "");
         let other_version = EVENT.replace("\"v\":1", "\"v\":2");
-        assert_eq!(
-            send("lonca-test-reject", &format!("{other_version}\n")).await,
-            ""
-        );
+        assert_eq!(send(&pipe, &format!("{other_version}\n")).await, "");
         assert!(requests.try_recv().is_err());
 
-        assert_ne!(send("lonca-test-reject", &format!("{EVENT}\n")).await, "");
+        assert_ne!(send(&pipe, &format!("{EVENT}\n")).await, "");
     }
 
     #[tokio::test]
     async fn second_server_cannot_take_the_pipe() {
-        serve("lonca-test-taken", |_| HookResponse::no_decision()).unwrap();
-        assert!(serve("lonca-test-taken", |_| HookResponse::no_decision()).is_err());
+        let pipe = pipe("taken");
+        serve(&pipe, |_| HookResponse::no_decision()).unwrap();
+        assert!(serve(&pipe, |_| HookResponse::no_decision()).is_err());
     }
 }

@@ -1,5 +1,7 @@
 //! Called by the agent for every event: forwards stdin to Lonca and answers with its decision.
 
+mod owner;
+
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::ExitCode;
 use std::sync::mpsc;
@@ -7,7 +9,7 @@ use std::thread;
 use std::time::Duration;
 
 use interprocess::ConnectWaitMode;
-use interprocess::local_socket::{ConnectOptions, GenericNamespaced, prelude::*};
+use interprocess::os::windows::named_pipe::{DuplexPipeStream, pipe_mode::Bytes};
 use lonca_core::channel::{AgentKind, HookRequest, HookResponse, Outcome, VERSION};
 use lonca_core::instance;
 use serde_json::Value;
@@ -46,12 +48,16 @@ fn ask_lonca() -> Option<Outcome> {
         payload,
     };
 
-    let pipe = instance::pipe_name();
-    let stream = ConnectOptions::new()
-        .name(pipe.to_ns_name::<GenericNamespaced>().ok()?)
-        .wait_mode(ConnectWaitMode::Timeout(CONNECT_TIMEOUT))
-        .connect_sync()
-        .ok()?;
+    // `ConnectOptions` ignores the time limit on Windows, so the pipe is opened by its full path.
+    let stream = DuplexPipeStream::<Bytes>::connect_by_path_with_wait_mode(
+        format!(r"\\.\pipe\{}", instance::pipe_name()).as_str(),
+        ConnectWaitMode::Timeout(CONNECT_TIMEOUT),
+    )
+    .ok()?;
+    // While Lonca is closed, another user could create a pipe with this name.
+    if !owner::is_current_user(&stream).ok()? {
+        return None;
+    }
     let mut line = serde_json::to_vec(&request).ok()?;
     line.push(b'\n');
     (&stream).write_all(&line).ok()?;
