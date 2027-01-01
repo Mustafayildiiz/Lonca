@@ -21,6 +21,8 @@ async function freePort(): Promise<number> {
 }
 
 test.beforeAll(async () => {
+  // The first WebView2 start on a fresh CI machine is slow.
+  test.setTimeout(120_000);
   const port = await freePort();
   profile = mkdtempSync(join(tmpdir(), 'lonca-test-'));
   app = spawn('target/debug/lonca.exe', {
@@ -37,7 +39,17 @@ test.beforeAll(async () => {
     const [first] = browser.contexts()[0]?.pages() ?? [];
     if (!first) throw new Error('The Lonca window is not open yet');
     page = first;
-  }).toPass({ timeout: 25_000 });
+  })
+    .toPass({ timeout: 90_000 })
+    .catch((error) => {
+      const list = spawnSync('powershell', [
+        '-NoProfile',
+        '-Command',
+        "Get-CimInstance Win32_Process | Where-Object Name -match 'lonca|webview' | Format-List Name, ProcessId, CommandLine | Out-String -Width 4000",
+      ]);
+      console.log(`exit=${app.exitCode}`, String(list.stdout));
+      throw error;
+    });
   // The window may still be on its first navigation; reloading now would abort it.
   await expect(page.getByTestId('dev-events-empty')).toBeVisible();
 });
