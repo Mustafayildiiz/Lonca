@@ -16,3 +16,11 @@ lonca-adapters = { path = "crates/lonca-adapters" }
 lonca-core = { path = "crates/lonca-core" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.158"
+
+# For `pnpm latency`: a release build, except that `lonca-core` uses the development names and reads
+# `LONCA_DEV_PIPE`, so the measurement never takes the pipe of the installed Lonca.
+[profile.latency]
+inherits = "release"
+
+[profile.latency.package.lonca-core]
+debug-assertions = true

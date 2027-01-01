@@ -1,0 +1,56 @@
+{
+  "source": "docs",
+  "steps": [
+    {
+      "event": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "C:\\Users\\user\\.claude\\projects\\C--work-project\\00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "C:\\work\\project",
+        "hook_event_name": "SessionStart",
+        "source": "startup"
+      },
+      "answer": { "v": 1, "outcome": "NO_DECISION", "reason": null, "stop": false },
+      "expect": { "exit_code": 0, "stdout": null }
+    },
+    {
+      "event": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "C:\\Users\\user\\.claude\\projects\\C--work-project\\00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "C:\\work\\project",
+        "permission_mode": "default",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "git log --oneline -5",
+          "description": "Show recent commits"
+        },
+        "tool_use_id": "toolu_00000000000000000000001"
+      },
+      "answer": { "v": 1, "outcome": "NO_DECISION", "reason": null, "stop": false },
+      "expect": { "exit_code": 0, "stdout": null }
+    },
+    {
+      "event": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "C:\\Users\\user\\.claude\\projects\\C--work-project\\00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "C:\\work\\project",
+        "permission_mode": "default",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "git log --oneline -5",
+          "description": "Show recent commits"
+        },
+        "tool_response": {
+          "stdout": "0000000 feat: add example",
+          "stderr": "",
+          "interrupted": false
+        },
+        "tool_use_id": "toolu_00000000000000000000001",
+        "duration_ms": 12
+      },
+      "answer": { "v": 1, "outcome": "NO_DECISION", "reason": null, "stop": false },
+      "expect": { "exit_code": 0, "stdout": null }
+    }
+  ]
+}
