@@ -31,7 +31,7 @@ test.beforeAll(async () => {
       ...process.env,
       LONCA_DEV_PIPE: pipe,
       WEBVIEW2_USER_DATA_FOLDER: profile,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      LONCA_DEV_BROWSER_ARGS: `--remote-debugging-port=${port}`,
     },
   });
   await expect(async () => {
@@ -45,7 +45,7 @@ test.beforeAll(async () => {
       const list = spawnSync('powershell', [
         '-NoProfile',
         '-Command',
-        "Get-CimInstance Win32_Process | Where-Object Name -match 'lonca|webview' | Format-List Name, ProcessId, CommandLine | Out-String -Width 4000",
+        "whoami /groups | Select-String 'S-1-16-'; Get-CimInstance Win32_Process | Where-Object Name -match 'lonca|webview' | Format-List Name, ProcessId, CommandLine | Out-String -Width 4000",
       ]);
       console.log(`exit=${app.exitCode}`, String(list.stdout));
       throw error;

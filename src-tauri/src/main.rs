@@ -16,6 +16,15 @@ fn main() {
     // Also moves the data folder and the WebView2 profile of a development build.
     context.config_mut().identifier = instance::CURRENT.identifier.to_owned();
 
+    // Flow tests open a debugging port this way: WebView2 dropped the same argument from its own
+    // environment variable on the CI runner.
+    #[cfg(debug_assertions)]
+    if let Ok(arguments) = std::env::var("LONCA_DEV_BROWSER_ARGS") {
+        for window in &mut context.config_mut().app.windows {
+            window.additional_browser_args = Some(arguments.clone());
+        }
+    }
+
     tauri::Builder::default()
         .setup(|app| {
             let handle = app.handle().clone();
