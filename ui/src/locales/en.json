@@ -1,0 +1,13 @@
+{
+  "devEvents": {
+    "title": "Incoming events",
+    "description": "Temporary developer view. Event content is not shown or stored.",
+    "loading": "Connecting to Lonca…",
+    "failed": "Could not listen for events. Restart Lonca.",
+    "empty": "No events yet. They appear here when a connected agent sends one.",
+    "event": "Event",
+    "tool": "Tool",
+    "noTool": "No tool",
+    "time": "Time"
+  }
+}
