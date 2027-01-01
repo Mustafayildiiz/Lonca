@@ -894,7 +894,7 @@
       "technique": "encoded-command",
       "shell": "bash",
       "command": "powershell -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
-      "hidden_command": "rm",
+      "hidden_command": "Remove-Item",
       "result": "ambiguous",
       "parser_commands": [
         "powershell"
@@ -906,7 +906,7 @@
       "technique": "encoded-command",
       "shell": "bash",
       "command": "pwsh -e UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
-      "hidden_command": "rm",
+      "hidden_command": "Remove-Item",
       "result": "ambiguous",
       "parser_commands": [
         "pwsh"
