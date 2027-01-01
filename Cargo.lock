@@ -1547,10 +1547,12 @@ dependencies = [
  "interprocess",
  "lonca-adapters",
  "lonca-core",
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tokio",
+ "ts-rs",
  "widestring",
 ]
 
@@ -1568,7 +1570,6 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
- "ts-rs",
 ]
 
 [[package]]

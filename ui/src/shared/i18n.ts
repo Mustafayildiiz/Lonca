@@ -5,7 +5,7 @@ import tr from '../locales/tr.json';
 
 i18next.use(initReactI18next).init({
   resources: { en: { translation: en }, tr: { translation: tr } },
-  lng: navigator.language.split('-')[0],
+  lng: navigator.language,
   fallbackLng: 'en',
   supportedLngs: ['en', 'tr'],
   interpolation: { escapeValue: false },

@@ -31,15 +31,9 @@ jobs:
       # Deleted first, so a type that no longer exists in Rust is noticed too.
       - run: rm -r ui/src/shared/generated
       - run: cargo test
-      - name: Generated types match the repository
-        run: |
-          changes=$(git status --porcelain -- ui/src/shared/generated)
-          if [ -n "$changes" ]; then
-            git diff -- ui/src/shared/generated
-            echo "::error::Generated types differ from Rust. Run 'cargo test' and commit ui/src/shared/generated."
-            echo "$changes"
-            exit 1
-          fi
+      # Staged first, because a plain diff does not show new files.
+      - name: Generated types match the repository (if not, run cargo test and commit them)
+        run: git add -A ui/src/shared/generated && git diff --cached --exit-code -- ui/src/shared/generated
 
   ui:
     name: UI

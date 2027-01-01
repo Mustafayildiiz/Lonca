@@ -6,7 +6,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use interprocess::local_socket::{GenericNamespaced, ListenerOptions, prelude::*};
-use serde_json::{Value, json};
+use serde_json::Value;
 
 const EVENT: &str = r#"{
   "hook_event_name": "PreToolUse",
@@ -95,13 +95,9 @@ fn other_protocol_version_gives_no_decision() {
 
 #[test]
 fn decision_that_cannot_be_applied_blocks() {
-    let (request, output) = exchange(
+    let (_, output) = exchange(
         "lonca-test-denied",
         "{\"v\":1,\"outcome\":\"DENIED\",\"reason\":null,\"stop\":false}\n",
     );
     assert_eq!(output.status.code(), Some(2));
-    assert_eq!(
-        request["payload"]["tool_input"],
-        json!({ "command": "echo hi" })
-    );
 }

@@ -2,14 +2,13 @@
 
 use std::io;
 use std::sync::Arc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use interprocess::local_socket::tokio::Stream;
 use interprocess::local_socket::{GenericNamespaced, ListenerOptions, tokio::prelude::*};
 use interprocess::os::windows::local_socket::ListenerOptionsExt;
 use interprocess::os::windows::security_descriptor::SecurityDescriptor;
 use lonca_core::channel::{HookRequest, HookResponse, VERSION};
-use lonca_core::event::ReceivedEvent;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use widestring::u16cstr;
 
@@ -20,7 +19,7 @@ const MAX_REQUEST_BYTES: u64 = 16 * 1024 * 1024;
 /// Fails when the name is taken, e.g. by a second Lonca. Needs a running tokio runtime.
 pub fn serve(
     name: &str,
-    on_event: impl Fn(ReceivedEvent) + Send + Sync + 'static,
+    handle: impl Fn(HookRequest) -> HookResponse + Send + Sync + 'static,
 ) -> io::Result<()> {
     // Protected list with one entry: full access for the owner (the user who started Lonca).
     // shortcut: an elevated Lonca is owned by Administrators, so hooks of a normal terminal cannot
@@ -30,15 +29,15 @@ pub fn serve(
         .name(name.to_ns_name::<GenericNamespaced>()?)
         .security_descriptor(owner_only)
         .create_tokio()?;
-    let on_event = Arc::new(on_event);
+    let handle = Arc::new(handle);
 
     tokio::spawn(async move {
         loop {
             match listener.accept().await {
                 Ok(stream) => {
-                    let on_event = on_event.clone();
+                    let handle = handle.clone();
                     tokio::spawn(async move {
-                        if let Err(error) = answer(&stream, &*on_event).await {
+                        if let Err(error) = answer(&stream, &*handle).await {
                             eprintln!("hook connection failed: {}", error.kind());
                         }
                     });
@@ -53,7 +52,7 @@ pub fn serve(
     Ok(())
 }
 
-async fn answer(stream: &Stream, on_event: &impl Fn(ReceivedEvent)) -> io::Result<()> {
+async fn answer(stream: &Stream, handle: &impl Fn(HookRequest) -> HookResponse) -> io::Result<()> {
     let mut line = Vec::new();
     BufReader::new(stream.take(MAX_REQUEST_BYTES))
         .read_until(b'\n', &mut line)
@@ -65,16 +64,7 @@ async fn answer(stream: &Stream, on_event: &impl Fn(ReceivedEvent)) -> io::Resul
         return Err(io::ErrorKind::Unsupported.into());
     }
 
-    on_event(ReceivedEvent {
-        event_id: request.event_id,
-        hook_event: request.hook_event,
-        tool_name: lonca_adapters::tool_name(request.agent_kind, &request.payload),
-        received_at: SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_millis() as i64),
-    });
-
-    let mut response = serde_json::to_vec(&HookResponse::no_decision())?;
+    let mut response = serde_json::to_vec(&handle(request))?;
     response.push(b'\n');
     let mut writer = stream;
     writer.write_all(&response).await
@@ -85,7 +75,7 @@ mod tests {
     use super::*;
     use std::sync::mpsc;
 
-    const EVENT: &str = r#"{"v":1,"event_id":"0197","agent_kind":"CLAUDE_CODE","hook_event":"PreToolUse","launch_id":null,"messaging":null,"payload":{"tool_name":"Bash","tool_input":{"command":"echo SENTINEL"}}}"#;
+    const EVENT: &str = r#"{"v":1,"event_id":"0197","agent_kind":"CLAUDE_CODE","hook_event":"PreToolUse","launch_id":null,"messaging":null,"payload":{}}"#;
 
     async fn send(pipe: &str, request: &str) -> String {
         let stream = Stream::connect(pipe.to_ns_name::<GenericNamespaced>().unwrap())
@@ -98,29 +88,34 @@ mod tests {
         answer
     }
 
+    fn recorder() -> (
+        impl Fn(HookRequest) -> HookResponse + Send + Sync,
+        mpsc::Receiver<HookRequest>,
+    ) {
+        let (sender, requests) = mpsc::channel();
+        let handle = move |request| {
+            sender.send(request).unwrap();
+            HookResponse::no_decision()
+        };
+        (handle, requests)
+    }
+
     #[tokio::test]
-    async fn shows_the_event_without_its_input_and_answers_no_decision() {
-        let (sender, events) = mpsc::channel();
-        serve("lonca-test-serve", move |event| sender.send(event).unwrap()).unwrap();
+    async fn hands_over_the_request_and_returns_the_answer() {
+        let (handle, requests) = recorder();
+        serve("lonca-test-serve", handle).unwrap();
 
         let answer = send("lonca-test-serve", &format!("{EVENT}\n")).await;
 
         let answer: HookResponse = serde_json::from_str(&answer).unwrap();
         assert_eq!(answer, HookResponse::no_decision());
-        let event = events.try_recv().unwrap();
-        assert_eq!(event.hook_event, "PreToolUse");
-        assert_eq!(event.tool_name.as_deref(), Some("Bash"));
-        assert!(event.received_at > 0);
-        assert!(!format!("{event:?}").contains("SENTINEL"));
+        assert_eq!(requests.try_recv().unwrap().hook_event, "PreToolUse");
     }
 
     #[tokio::test]
     async fn rejects_unknown_requests_and_keeps_serving() {
-        let (sender, events) = mpsc::channel();
-        serve("lonca-test-reject", move |event| {
-            sender.send(event).unwrap()
-        })
-        .unwrap();
+        let (handle, requests) = recorder();
+        serve("lonca-test-reject", handle).unwrap();
 
         assert_eq!(send("lonca-test-reject", "not json\n").await, "");
         let other_version = EVENT.replace("\"v\":1", "\"v\":2");
@@ -128,14 +123,14 @@ mod tests {
             send("lonca-test-reject", &format!("{other_version}\n")).await,
             ""
         );
-        assert!(events.try_recv().is_err());
+        assert!(requests.try_recv().is_err());
 
         assert_ne!(send("lonca-test-reject", &format!("{EVENT}\n")).await, "");
     }
 
     #[tokio::test]
     async fn second_server_cannot_take_the_pipe() {
-        serve("lonca-test-taken", |_| {}).unwrap();
-        assert!(serve("lonca-test-taken", |_| {}).is_err());
+        serve("lonca-test-taken", |_| HookResponse::no_decision()).unwrap();
+        assert!(serve("lonca-test-taken", |_| HookResponse::no_decision()).is_err());
     }
 }

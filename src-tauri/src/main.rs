@@ -1,7 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod dev_events;
 mod pipe;
 
+use dev_events::ReceivedEvent;
+use lonca_core::channel::HookResponse;
 use lonca_core::instance;
 use tauri::Emitter;
 
@@ -17,10 +20,11 @@ fn main() {
         .setup(|app| {
             let handle = app.handle().clone();
             tauri::async_runtime::block_on(async {
-                pipe::serve(&instance::pipe_name(), move |event| {
-                    if let Err(error) = handle.emit(EVENT_ADDED, event) {
+                pipe::serve(&instance::pipe_name(), move |request| {
+                    if let Err(error) = handle.emit(EVENT_ADDED, ReceivedEvent::from(request)) {
                         eprintln!("could not show an event: {error}");
                     }
+                    HookResponse::no_decision()
                 })
             })?;
             Ok(())
