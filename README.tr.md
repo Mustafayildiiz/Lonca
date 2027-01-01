@@ -4,7 +4,7 @@
 
 Lonca, aynı anda birkaç AI kodlama agent'ı çalıştıran geliştiriciler için açık kaynak bir Windows masaüstü uygulamasıdır. Bütün agent oturumlarını tek yerde gösterir, riskli işlemleri sen onaylayana kadar durdurur ve yapılanları kaydeder.
 
-> **Durum: planlama.** Gereksinimler, mimari ve ekran tasarımları hazır. Henüz uygulama kodu ve kurulacak bir sürüm yok.
+> **Durum: geliştirmenin başı.** Gereksinimler, mimari ve ekran tasarımları hazır. Kod, agent olaylarını gösteren bir iskelet; henüz kurulacak bir sürüm yok.
 
 ## Neler yapacak
 

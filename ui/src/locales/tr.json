@@ -1,0 +1,13 @@
+{
+  "devEvents": {
+    "title": "Gelen olaylar",
+    "description": "Geçici geliştirici görünümü. Olayın içeriği gösterilmez ve saklanmaz.",
+    "loading": "Lonca'ya bağlanılıyor…",
+    "failed": "Olaylar dinlenemiyor. Lonca'yı yeniden başlat.",
+    "empty": "Henüz olay yok. Bağlı bir agent olay gönderince burada görünür.",
+    "event": "Olay",
+    "tool": "Araç",
+    "noTool": "Araç yok",
+    "time": "Saat"
+  }
+}

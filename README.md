@@ -4,7 +4,7 @@
 
 Lonca is an open-source Windows desktop app for developers who run several AI coding agents at once. It shows every agent session in one place, stops risky actions until you approve them, and keeps a record of what was done.
 
-> **Status: planning.** Requirements, architecture and screen designs are ready. There is no application code and nothing to install yet.
+> **Status: early development.** Requirements, architecture and screen designs are ready. The code is a skeleton that shows incoming agent events; there is nothing to install yet.
 
 ## What it will do
 

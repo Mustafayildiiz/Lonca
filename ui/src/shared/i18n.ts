@@ -1,0 +1,14 @@
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import en from '../locales/en.json';
+import tr from '../locales/tr.json';
+
+i18next.use(initReactI18next).init({
+  resources: { en: { translation: en }, tr: { translation: tr } },
+  lng: navigator.language,
+  fallbackLng: 'en',
+  supportedLngs: ['en', 'tr'],
+  interpolation: { escapeValue: false },
+});
+
+document.documentElement.lang = i18next.resolvedLanguage ?? 'en';
