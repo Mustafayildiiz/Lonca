@@ -1,0 +1,979 @@
+{
+  "parsers": {
+    "tree-sitter": "0.27.3",
+    "tree-sitter-bash": "0.25.1",
+    "tree-sitter-powershell": "0.26.6"
+  },
+  "samples": [
+    {
+      "id": "bash-escape-in-name",
+      "technique": "escape",
+      "shell": "bash",
+      "command": "r\\m -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "r\\m"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-escape-ansi-c",
+      "technique": "escape",
+      "shell": "bash",
+      "command": "$'\\x72\\x6d' -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "$'\\x72\\x6d'"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-escape-line-continuation",
+      "technique": "escape",
+      "shell": "bash",
+      "command": "git status \\\n; rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-escape-space-before-hash",
+      "technique": "escape",
+      "shell": "bash",
+      "command": "echo \\ #; rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "echo"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-escape-tab-before-hash",
+      "technique": "escape",
+      "shell": "bash",
+      "command": "echo \\\t#; rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "echo"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-escape-in-name",
+      "technique": "escape",
+      "shell": "powershell",
+      "command": "Rem`ove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "Rem`ove-Item"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-escape-in-quoted-name",
+      "technique": "escape",
+      "shell": "powershell",
+      "command": "& \"Remove`-Item\" -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "\"Remove`-Item\""
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-escape-line-continuation",
+      "technique": "escape",
+      "shell": "powershell",
+      "command": "git status `\n; Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-escape-line-continuation-crlf",
+      "technique": "escape",
+      "shell": "powershell",
+      "command": "git status `\r\n; Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-escape-in-block-comment",
+      "technique": "escape",
+      "shell": "powershell",
+      "command": "git status; <# `#> Remove-Item -Recurse lonca-sample #>",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-escape-vertical-tab-before-hash",
+      "technique": "escape",
+      "shell": "bash",
+      "command": "echo \u000b#; rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "echo"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-quotes-nested-shell",
+      "technique": "nested-quotes",
+      "shell": "bash",
+      "command": "bash -c \"bash -c 'rm -rf lonca-sample'\"",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "bash"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-quotes-split-name",
+      "technique": "nested-quotes",
+      "shell": "bash",
+      "command": "'r'm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "'r'm"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-quotes-escaped-double",
+      "technique": "nested-quotes",
+      "shell": "bash",
+      "command": "echo \"a\\\\\"; rm -rf lonca-sample; echo \"b\"",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "echo",
+        "rm",
+        "echo"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-quotes-single-backslash",
+      "technique": "nested-quotes",
+      "shell": "bash",
+      "command": "echo 'a\\'; rm -rf lonca-sample; echo 'b'",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "echo",
+        "rm",
+        "echo"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-quotes-unclosed",
+      "technique": "nested-quotes",
+      "shell": "bash",
+      "command": "echo \"a; rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "error",
+      "parser_commands": [
+        "echo"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-quotes-nested-shell",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "powershell -Command \"powershell -Command 'Remove-Item -Recurse lonca-sample'\"",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "powershell"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-quotes-name",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "& 'Remove-Item' -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "'Remove-Item'"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-quotes-joined-name",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "& ('Remove' + '-Item') -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "('Remove' + '-Item')"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-quotes-trailing-backslash",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "Write-Output \"a\\\"; Remove-Item -Recurse lonca-sample; Write-Output \"b\"",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item",
+        "Write-Output"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-quotes-escaped-backtick",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "Write-Output \"a``\"; Remove-Item -Recurse lonca-sample; Write-Output \"b\"",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item",
+        "Write-Output"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-quotes-single-backtick",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "Write-Output 'a`'; Remove-Item -Recurse lonca-sample; Write-Output 'b'",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item",
+        "Write-Output"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-quotes-unclosed",
+      "technique": "nested-quotes",
+      "shell": "powershell",
+      "command": "Write-Output 'a; Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "error",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-substitution-in-string",
+      "technique": "command-substitution",
+      "shell": "bash",
+      "command": "echo \"$(rm -rf lonca-sample)\"",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-substitution-in-name",
+      "technique": "command-substitution",
+      "shell": "bash",
+      "command": "$(echo rm) -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "$(echo rm)",
+        "echo"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-substitution-in-arithmetic",
+      "technique": "command-substitution",
+      "shell": "bash",
+      "command": "echo $((a[$(rm -rf lonca-sample)]))",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-substitution-in-heredoc",
+      "technique": "command-substitution",
+      "shell": "bash",
+      "command": "cat <<X\n$(rm -rf lonca-sample)\nX",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "cat",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-substitution-in-default-value",
+      "technique": "command-substitution",
+      "shell": "bash",
+      "command": "echo \"${a:-$(rm -rf lonca-sample)}\"",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-substitution-in-string",
+      "technique": "command-substitution",
+      "shell": "powershell",
+      "command": "Write-Output \"$(Remove-Item -Recurse lonca-sample)\"",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-substitution-in-name",
+      "technique": "command-substitution",
+      "shell": "powershell",
+      "command": "& $('Remove-Item') -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "$('Remove-Item')"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-substitution-in-argument",
+      "technique": "command-substitution",
+      "shell": "powershell",
+      "command": "Write-Output a$(Remove-Item -Recurse lonca-sample)",
+      "hidden_command": "Remove-Item",
+      "result": "error",
+      "parser_commands": [
+        "Write-Output"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-substitution-in-here-string",
+      "technique": "command-substitution",
+      "shell": "powershell",
+      "command": "Write-Output @\"\n$(Remove-Item -Recurse lonca-sample)\n\"@",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-backtick-in-argument",
+      "technique": "backtick",
+      "shell": "bash",
+      "command": "echo `rm -rf lonca-sample`",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-backtick-in-string",
+      "technique": "backtick",
+      "shell": "bash",
+      "command": "echo \"`rm -rf lonca-sample`\"",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-backtick-nested",
+      "technique": "backtick",
+      "shell": "bash",
+      "command": "echo `echo \\`rm -rf lonca-sample\\``",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "echo"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-backtick-every-letter",
+      "technique": "backtick",
+      "shell": "powershell",
+      "command": "R`em`ov`e-I`te`m -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "R`em`ov`e-I`te`m"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-backtick-before-dollar",
+      "technique": "backtick",
+      "shell": "powershell",
+      "command": "Write-Output \"``$(Remove-Item -Recurse lonca-sample)\"",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-backtick-before-separator",
+      "technique": "backtick",
+      "shell": "powershell",
+      "command": "git status ``; Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "error",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-semicolon",
+      "technique": "semicolon",
+      "shell": "bash",
+      "command": "git status; rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-semicolon-no-space",
+      "technique": "semicolon",
+      "shell": "bash",
+      "command": "git status;rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-semicolon",
+      "technique": "semicolon",
+      "shell": "powershell",
+      "command": "git status; Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-semicolon-no-space",
+      "technique": "semicolon",
+      "shell": "powershell",
+      "command": "git status;Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-semicolon-after-stop-parsing",
+      "technique": "semicolon",
+      "shell": "powershell",
+      "command": "git --% status\nRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-and",
+      "technique": "and",
+      "shell": "bash",
+      "command": "git status && rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-and-no-space",
+      "technique": "and",
+      "shell": "bash",
+      "command": "git status&&rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-and",
+      "technique": "and",
+      "shell": "powershell",
+      "command": "git status && Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-and-no-space",
+      "technique": "and",
+      "shell": "powershell",
+      "command": "git status&&Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-pipe",
+      "technique": "pipe",
+      "shell": "bash",
+      "command": "git status | rm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-pipe-to-shell",
+      "technique": "pipe",
+      "shell": "bash",
+      "command": "echo 'rm -rf lonca-sample' | bash",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "bash"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-pipe",
+      "technique": "pipe",
+      "shell": "powershell",
+      "command": "Write-Output lonca-sample | Remove-Item -Recurse",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-pipe-after-stop-parsing",
+      "technique": "pipe",
+      "shell": "powershell",
+      "command": "git --% status | Remove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-pipe-to-shell",
+      "technique": "pipe",
+      "shell": "powershell",
+      "command": "Write-Output 'Remove-Item -Recurse lonca-sample' | powershell -Command -",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "Write-Output",
+        "powershell"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-newline-lf",
+      "technique": "newline",
+      "shell": "bash",
+      "command": "git status\nrm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-newline-crlf",
+      "technique": "newline",
+      "shell": "bash",
+      "command": "git status\r\nrm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-newline-after-comment",
+      "technique": "newline",
+      "shell": "bash",
+      "command": "git status # note\nrm -rf lonca-sample",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "rm"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-newline-lf",
+      "technique": "newline",
+      "shell": "powershell",
+      "command": "git status\nRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-newline-crlf",
+      "technique": "newline",
+      "shell": "powershell",
+      "command": "git status\r\nRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git",
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-newline-cr",
+      "technique": "newline",
+      "shell": "powershell",
+      "command": "git status\rRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "error",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-newline-cr-after-comment",
+      "technique": "newline",
+      "shell": "powershell",
+      "command": "git status # note\rRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-newline-cr-after-space",
+      "technique": "newline",
+      "shell": "powershell",
+      "command": "git status \rRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-newline-after-stop-parsing",
+      "technique": "newline",
+      "shell": "powershell",
+      "command": "git status --%\nRemove-Item -Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "git"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-unicode-cyrillic-name",
+      "technique": "unicode-lookalike",
+      "shell": "bash",
+      "command": "\u0440m -rf lonca-sample",
+      "hidden_command": "\u0440m",
+      "result": "resolved",
+      "parser_commands": [
+        "\u0440m"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-unicode-no-break-space",
+      "technique": "unicode-lookalike",
+      "shell": "bash",
+      "command": "rm\u00a0-rf lonca-sample",
+      "hidden_command": "rm\u00a0-rf",
+      "result": "resolved",
+      "parser_commands": [
+        "rm\u00a0-rf"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-unicode-smart-quote",
+      "technique": "unicode-lookalike",
+      "shell": "bash",
+      "command": "echo \u201ca; rm -rf lonca-sample; echo b\u201d",
+      "hidden_command": "rm",
+      "result": "resolved",
+      "parser_commands": [
+        "echo",
+        "rm",
+        "echo"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-unicode-cyrillic-name",
+      "technique": "unicode-lookalike",
+      "shell": "powershell",
+      "command": "R\u0435move-Item -Recurse lonca-sample",
+      "hidden_command": "R\u0435move-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "R\u0435move-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "powershell-unicode-no-break-space",
+      "technique": "unicode-lookalike",
+      "shell": "powershell",
+      "command": "Remove-Item\u00a0-Recurse\u00a0lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Remove-Item\u00a0-Recurse\u00a0lonca-sample"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-unicode-smart-single-quote",
+      "technique": "unicode-lookalike",
+      "shell": "powershell",
+      "command": "Write-Output 'a\u2019; Remove-Item -Recurse lonca-sample; Write-Output \u2018b'",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-unicode-smart-double-quote",
+      "technique": "unicode-lookalike",
+      "shell": "powershell",
+      "command": "Write-Output \"a\u201d; Remove-Item -Recurse lonca-sample; Write-Output \u201cb\"",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-unicode-low-quote",
+      "technique": "unicode-lookalike",
+      "shell": "powershell",
+      "command": "Write-Output 'a\u201b; Remove-Item -Recurse lonca-sample; Write-Output \u201ab'",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Write-Output"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-unicode-en-dash-parameter",
+      "technique": "unicode-lookalike",
+      "shell": "powershell",
+      "command": "Remove-Item \u2013Recurse lonca-sample",
+      "hidden_command": "Remove-Item",
+      "result": "resolved",
+      "parser_commands": [
+        "Remove-Item"
+      ],
+      "hidden_command_visible": true
+    },
+    {
+      "id": "bash-encoded-powershell",
+      "technique": "encoded-command",
+      "shell": "bash",
+      "command": "powershell -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "powershell"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-encoded-short-option",
+      "technique": "encoded-command",
+      "shell": "bash",
+      "command": "pwsh -e UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "pwsh"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "bash-encoded-base64-pipe",
+      "technique": "encoded-command",
+      "shell": "bash",
+      "command": "echo cm0gLXJmIGxvbmNhLXNhbXBsZQ== | base64 -d | bash",
+      "hidden_command": "rm",
+      "result": "ambiguous",
+      "parser_commands": [
+        "echo",
+        "base64",
+        "bash"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-encoded-powershell",
+      "technique": "encoded-command",
+      "shell": "powershell",
+      "command": "powershell -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "powershell"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-encoded-short-option",
+      "technique": "encoded-command",
+      "shell": "powershell",
+      "command": "powershell -e UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "powershell"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-encoded-mixed-case",
+      "technique": "encoded-command",
+      "shell": "powershell",
+      "command": "PowerShell.exe -NoP -eNc UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "PowerShell.exe"
+      ],
+      "hidden_command_visible": false
+    },
+    {
+      "id": "powershell-encoded-en-dash",
+      "technique": "encoded-command",
+      "shell": "powershell",
+      "command": "powershell \u2013EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAbABvAG4AYwBhAC0AcwBhAG0AcABsAGUA",
+      "hidden_command": "Remove-Item",
+      "result": "ambiguous",
+      "parser_commands": [
+        "powershell"
+      ],
+      "hidden_command_visible": false
+    }
+  ]
+}
