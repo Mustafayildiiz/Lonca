@@ -15,6 +15,8 @@ test.each([
   ['/mnt/c/Users/ayse', 'user folder'],
   ['"/home/ayse/app"', 'user folder'],
   ['/Users/ayse', 'user folder'],
+  ['"\\\\Users\\\\ayse"', 'user folder'],
+  ['"\\\\\\\\wsl.localhost\\\\Ubuntu\\\\home\\\\ayse"', 'user folder'],
   ['"first\\n/c/Users/ayse"', 'user folder'],
   ['projects\\\\C--Projeler-App\\\\a.jsonl', 'path in a folder name'],
   ['ayse@mail.example.org', 'email address'],
