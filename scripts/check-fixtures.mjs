@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const RULES = [
   [
     'user folder',
-    /(?:(?<![\w.])|(?<=\\[nrt]))(?:\/?[a-z]:|\/mnt)?[\\/]+(?:[a-z][\\/]+)?(?:users|home)[\\/]+(?!user\b(?![.-])|public\b)[^\\/\s"'<>|]/i,
+    /(?:(?<![\w.])|(?<=\\[nrt]))(?:\/?[a-z]:[\\/]+|(?:\/mnt)?\/(?:[a-z]\/)?)(?:users|home)[\\/]+(?!user\b(?![.-])|public\b)[^\\/\s"'<>|]/i,
   ],
   ['path in a folder name', /(?<![\w-])[a-z]--(?!work-project\b)\w[\w-]*/i],
   ['email address', /[\w.+-]+@(?!example\.com\b)[\w-]+(?:\.[\w-]+)+/i],

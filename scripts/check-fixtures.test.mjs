@@ -33,6 +33,7 @@ test.each([
 test('accepts the placeholders', () => {
   const text = [
     '"C:\\\\Users\\\\user\\\\.claude\\\\projects\\\\C--work-project\\\\a.jsonl"',
+    '"C:\\\\work\\\\project\\\\home\\\\page" "src\\\\users\\\\list.ts" src/users/list.ts',
     'C:\\work\\project\\src /c/work/project/src /home/user/app someone@example.com https://example.com/home/page',
     '"token": "REDACTED", "{\\"token\\": \\"REDACTED\\"}" "Authorization": "Bearer REDACTED" "input_tokens": 12, "command": "git log --oneline -5"',
   ].join('\n');
