@@ -480,6 +480,7 @@ R15
 - `docs/02-functional-requirements.md`
 - `docs/03-technical-architecture.md`: "Komut ayrıştırma"
 - `docs/07-test-strategy.md`: "Kötü niyetli girdi"
+- `docs/09-decisions.md`: K39
 
 ### Kapsam
 - Bash ve PowerShell; kabuk belirsizse ikisi
