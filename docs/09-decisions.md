@@ -4,7 +4,7 @@ tags:
   - proje/lonca
   - tur/dokuman
 created: 2026-12-24
-updated: 2026-12-31
+updated: 2027-01-02
 ---
 
 ⬆️ [[Lonca]]
@@ -53,6 +53,7 @@ Yeni karar sona eklenir. Değişen karar silinmez; "yerine geçti" diye işaretl
 | K36 | Terminaldeki oturuma mesajın yolu S11'de seçilir: tur sonu hook'u, oturumun mesaj kanalı ya da bekleyen hook | Üçü de değiştirilmemiş CLI ile çalışır; hiçbiri bu iş için kanıtlı değil | Kanallar (`--channels`, önizlemede); tuş göndermek; `claude -p --resume` |
 | K37 | Kullanıcının serbest yazdığı metin (mesaj, form, "Diğer") kaydedilmez ve oturuma ad vermez | Parola içerebilir; kaydedilmeyen metin temizlemeden kaçamaz | Maskeleyip kaydetmek |
 | K38 | Skill içindeki kritik komut sorulmadan engellenir (R79) | Agent bu olayda yalnızca engellemeye izin veriyor | Kaydedip geçirmek |
+| K39 | Komut ancak ham metni izinli biçime uyuyorsa SAFE olabilir; ayrıştırıcı ağacı seviyeyi yalnızca yükseltir. Uymayan komut çözümlenemeyen sayılır: RISKY ve kritik. Kullanıcının önekli SAFE kuralı da bu denetimden geçer; birebir kural değişmez | S8 olumsuz: 77 kötü niyetli örneğin 13'ünde ağaç hatasız göründü ama gizli komutu göstermedi, 12'si zararsız göründü (`fixtures/command-parsing/`). Bedeli: değişken içeren zararsız komutlar da sorulur | Ağaçta hata yoksa sonuca güvenmek; yalnızca ASCII dışı karakterleri elemek (kaçakların çoğu saf ASCII) |
 
 ## Kapsam aşamasından sonra değişenler
 - ACP ilk sürümden çıktı (K3).

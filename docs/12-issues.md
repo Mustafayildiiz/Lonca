@@ -485,10 +485,12 @@ R15
 - Bash ve PowerShell; kabuk belirsizse ikisi
 - `cmd /c`, `powershell -Command`, `bash -c` içini yeniden ayrıştırma; `-EncodedCommand`
 - `cd` ile değişen hedef klasörünün izlenmesi
+- İzinli biçim denetimi (K39): biçime uymayan ham metin çözümlenemeyen sayılır; ayrıştırıcı ağacı seviyeyi yalnızca yükseltir. Kullanıcının önekli SAFE kuralı da bu denetimden geçer
 
 ### Kabul kriterleri
 - [ ] Birleşik ve çözümlenemeyen komut (Bash ve PowerShell) (R15)
-- [ ] F1-04'teki kötü niyetli liste testte kullanılır; hiçbiri kesin sonuç vermez
+- [ ] F1-04'teki kötü niyetli liste (`fixtures/command-parsing/samples.json`) testte kullanılır; her örnek ya biçime uymaz ya da zararlı komutu parçalar arasında görünür, hiçbiri SAFE çıkmaz
+- [ ] `git diff src\main.rs` (PowerShell) ve Türkçe harfli yol biçime uyar; `echo $HOME` uymaz
 
 ### Bağımlılıklar
 Bağımlı: F1-01, F1-02, F1-04
