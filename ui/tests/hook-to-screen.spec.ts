@@ -59,8 +59,8 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await browser?.close();
-  app?.kill();
-  // WebView2 processes release the profile shortly after the app ends.
+  // With its WebView2 processes, which would otherwise write to the folder after it is deleted.
+  if (app?.pid) spawnSync('taskkill', ['/F', '/T', '/PID', String(app.pid)]);
   rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 });
 
