@@ -3,10 +3,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { hostname, userInfo } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
-// The allowed placeholders are listed in fixtures/README.md. `\\+` also matches the doubled
-// backslash of JSON.
+// The allowed placeholders are listed in fixtures/README.md. A separator may repeat, because JSON
+// doubles the backslash.
 const RULES = [
   [
     'user folder',
@@ -36,7 +35,7 @@ export function check(file, text, names = []) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (import.meta.main) {
   // CI runs under an account name that is an ordinary word.
   const names = process.env.CI ? [] : [userInfo().username, hostname()];
   const files = readdirSync('fixtures', { recursive: true, withFileTypes: true })

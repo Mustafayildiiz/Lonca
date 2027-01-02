@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use interprocess::local_socket::{GenericNamespaced, ListenerOptions, prelude::*};
 use serde_json::{Value, json};
-use support::{Expected, Sandbox, Scenario};
+use support::{Sandbox, Scenario};
 
 const CLAUDE_CODE: &str = "CLAUDE_CODE";
 const EVENT: &str = r#"{
@@ -97,18 +97,16 @@ fn plays_every_fixture_scenario() {
         let Ok(versions) = fs::read_dir(support::fixtures().join(agent)) else {
             continue;
         };
+        let agent_kind = agent.to_uppercase().replace('-', "_");
         for version in versions {
             for file in fs::read_dir(version.unwrap().path()).unwrap() {
                 let path = file.unwrap().path();
-                if path
-                    .extension()
-                    .is_some_and(|extension| extension == "json")
-                {
-                    println!("{}", path.display());
-                    let agent_kind = agent.to_uppercase().replace('-', "_");
-                    support::play(&Sandbox::new(), &agent_kind, &support::load(&path));
-                    played += 1;
+                if path.extension().is_none_or(|extension| extension != "json") {
+                    continue;
                 }
+                println!("{}", path.display());
+                support::play(&Sandbox::new(), &agent_kind, &support::load(&path));
+                played += 1;
             }
         }
     }
@@ -138,10 +136,7 @@ fn player_notices_a_wrong_answer() {
 #[should_panic(expected = "step 1: stdout")]
 fn player_notices_missing_output() {
     let mut scenario = scenario(&[("a", "NO_DECISION", 0)]);
-    scenario.steps[0].expect = Expected {
-        exit_code: 0,
-        stdout: Some(json!({ "continue": false })),
-    };
+    scenario.steps[0].expect.stdout = Some(json!({ "continue": false }));
     support::play(&Sandbox::new(), CLAUDE_CODE, &scenario);
 }
 

@@ -36,6 +36,11 @@ test.beforeAll(async () => {
     USERPROFILE: home,
     LOCALAPPDATA: local,
     APPDATA: join(home, 'AppData/Roaming'),
+    TEMP: home,
+    TMP: home,
+    CLAUDE_CONFIG_DIR: join(home, '.claude'),
+    CODEX_HOME: join(home, '.codex'),
+    COPILOT_HOME: join(home, '.copilot'),
     WEBVIEW2_USER_DATA_FOLDER: join(local, 'WebView2'),
   };
   app = spawn('target/debug/lonca.exe', {

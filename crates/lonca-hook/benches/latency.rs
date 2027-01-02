@@ -13,7 +13,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use interprocess::local_socket::{GenericNamespaced, Stream, prelude::*};
-use serde_json::json;
+use lonca_core::channel::{AgentKind, HookRequest, VERSION};
+use serde_json::Value;
 use support::Sandbox;
 
 const CALLS: usize = 200;
@@ -28,8 +29,6 @@ impl Drop for App {
 }
 
 fn main() {
-    assert_eq!(percentile(&(1..=200).collect::<Vec<_>>(), 95), 190);
-
     let scenario =
         support::load(&support::fixtures().join("claude-code/2.1.335/safe-command.json"));
     let action = scenario
@@ -80,25 +79,27 @@ fn main() {
     println!("|---|---|---|---|");
     println!(
         "| {CALLS} | {:.1} ms | {:.1} ms | {:.1} ms |",
-        milliseconds(percentile(&times, 50)),
-        milliseconds(percentile(&times, 95)),
+        // Nearest rank: p95 is the 190th of 200 sorted calls.
+        milliseconds(times[CALLS * 50 / 100 - 1]),
+        milliseconds(times[CALLS * 95 / 100 - 1]),
         milliseconds(times[CALLS - 1]),
     );
-}
-
-/// Nearest rank: the smallest value that at least `percent` of all values do not exceed.
-fn percentile<T: Copy>(sorted: &[T], percent: usize) -> T {
-    sorted[(sorted.len() * percent).div_ceil(100) - 1]
 }
 
 fn answers(pipe: &str) -> bool {
     let exchange = || {
         let stream = Stream::connect(pipe.to_ns_name::<GenericNamespaced>()?)?;
-        let request = json!({
-            "v": 1, "event_id": "ready", "agent_kind": "CLAUDE_CODE", "hook_event": "SessionStart",
-            "launch_id": null, "messaging": null, "payload": {}
-        });
-        (&stream).write_all(format!("{request}\n").as_bytes())?;
+        let mut line = serde_json::to_vec(&HookRequest {
+            v: VERSION,
+            event_id: uuid::Uuid::now_v7().to_string(),
+            agent_kind: AgentKind::ClaudeCode,
+            hook_event: "SessionStart".to_owned(),
+            launch_id: None,
+            messaging: None,
+            payload: Value::Null,
+        })?;
+        line.push(b'\n');
+        (&stream).write_all(&line)?;
         let mut answer = String::new();
         BufReader::new(&stream).read_line(&mut answer)
     };

@@ -148,12 +148,12 @@ pub fn load(path: &Path) -> Scenario {
 
 /// Sends the events in order and checks what Lonca receives and what the agent gets back.
 pub fn play(sandbox: &Sandbox, agent_kind: &str, scenario: &Scenario) {
-    let answers = scenario.steps.iter();
-    let requests = sandbox.serve(
-        answers
-            .map(|step| serde_json::to_string(&step.answer).unwrap() + "\n")
-            .collect(),
-    );
+    let answers = scenario
+        .steps
+        .iter()
+        .map(|step| serde_json::to_string(&step.answer).unwrap() + "\n")
+        .collect();
+    let requests = sandbox.serve(answers);
     for (index, step) in scenario.steps.iter().enumerate() {
         let number = index + 1;
         let output = sandbox.run_hook(agent_kind, &step.event.to_string());

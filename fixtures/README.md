@@ -10,7 +10,7 @@ fixtures/
     <version>/        agent version that sends this format, e.g. 2.1.335
       <scenario>.json played through the real lonca-hook.exe
       <other>/        anything that is not played, e.g. telemetry bodies
-  <other>/            samples that do not belong to an agent, e.g. shell commands
+  <other>/            samples that do not belong to an agent, e.g. command-parsing
 ```
 
 `cargo test -p lonca-hook` plays every `<agent>/<version>/*.json` file, so a new scenario needs no new test code. Other folders are left alone.
