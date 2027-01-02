@@ -89,8 +89,8 @@ impl Sandbox {
 
 impl Drop for Sandbox {
     fn drop(&mut self) {
-        // WebView2 processes release their profile shortly after the app ends.
-        for _ in 0..20 {
+        // Windows releases the files of an ended app with a delay.
+        for _ in 0..120 {
             if fs::remove_dir_all(&self.home).is_ok() {
                 return;
             }

@@ -23,6 +23,10 @@ struct App(Child);
 
 impl Drop for App {
     fn drop(&mut self) {
+        // With its WebView2 processes, which would otherwise keep writing to the sandbox.
+        let _ = Command::new("taskkill")
+            .args(["/F", "/T", "/PID", &self.0.id().to_string()])
+            .output();
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
