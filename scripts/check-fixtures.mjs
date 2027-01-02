@@ -16,15 +16,23 @@ const RULES = [
   ['key', /\b(?:sk-|gh[opsur]_|github_pat_|xox[a-z]-|AKIA|AIza|eyJ)[\w-]{10,}|PRIVATE KEY-----/],
   [
     'key',
-    /"[\w-]*(?:token|secret|password|api_?key|authorization|cookie)"\s*:\s*"(?!REDACTED")[^"]/i,
+    /(?:token|secret|password|api_?key|authorization|cookie)\\*"\s*:\s*\\*"(?!(?:bearer\s+)?REDACTED\b)[^"\\]/i,
   ],
+  ['key', /\bbearer\s+(?!REDACTED\b)[\w.~+/-]{8,}/i],
 ];
 // Shell samples need other paths, but an agent event has only its own computer's.
-const AGENT_RULES = [['path', /(?<![\w])[a-z]:[\\/]+(?!users[\\/]|work[\\/]+project\b)\w/i]];
+const AGENT_RULES = [
+  [
+    'path',
+    /(?<![\w.])(?:[a-z]:|(?:\/mnt)?\/[a-z](?=\/))[\\/]+(?!users[\\/]|work[\\/]+project\b)\w/i,
+  ],
+];
 const AGENT_FOLDER = /^fixtures[\\/](?:claude-code|codex|copilot)[\\/]/;
 
 /** Findings name the place and the kind only: CI logs are public. */
 export function check(file, text, names = []) {
+  // PowerShell 5.1 writes UTF-16, in which no pattern would match.
+  if (/[\0\ufffd]/.test(text)) return [{ file, line: 1, kind: 'content that is not UTF-8' }];
   const rules = AGENT_FOLDER.test(file) ? [...RULES, ...AGENT_RULES] : RULES;
   return text.split('\n').flatMap((content, index) => {
     const kinds = rules.filter(([, pattern]) => pattern.test(content)).map(([kind]) => kind);

@@ -99,7 +99,11 @@ fn plays_every_fixture_scenario() {
         };
         let agent_kind = agent.to_uppercase().replace('-', "_");
         for version in versions {
-            for file in fs::read_dir(version.unwrap().path()).unwrap() {
+            let version = version.unwrap().path();
+            if !version.is_dir() {
+                continue;
+            }
+            for file in fs::read_dir(version).unwrap() {
                 let path = file.unwrap().path();
                 if path.extension().is_none_or(|extension| extension != "json") {
                     continue;
