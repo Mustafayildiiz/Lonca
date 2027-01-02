@@ -4,7 +4,7 @@ tags:
   - proje/lonca
   - tur/dokuman
 created: 2026-12-24
-updated: 2026-12-31
+updated: 2027-01-02
 ---
 
 ⬆️ [[Lonca]]
@@ -14,7 +14,14 @@ updated: 2026-12-31
 Üç arayüz vardır: hook kanalı, masaüstü komutları ve telefon HTTP'si. Tipler Rust'ta tanımlanır, TypeScript karşılıkları ts-rs ile üretilir. Alan adları JSON'da `snake_case`, sabit değerler [[Lonca/docs/04-database-design|Veritabanı Tasarımı]] ile aynıdır.
 
 ## Hook kanalı
-Adlandırılmış kanal, satır başına bir JSON.
+Adlandırılmış kanal, satır başına bir JSON. Kanal adı uygulama kimliğidir:
+
+| Sürüm | Kanal | Telefon portu | OTLP portu |
+|---|---|---|---|
+| Yayın | `\\.\pipe\app.lonca.desktop` | 47600 | 47601 |
+| Geliştirme | `\\.\pipe\app.lonca.desktop.dev` | 47610 | 47611 |
+
+Hook, agent türünü tek argüman olarak alır: `lonca-hook.exe CLAUDE_CODE`. Değerler `agent_kind` ile aynıdır. Kanal yalnızca geçerli Windows kullanıcısına açıktır; hook olayı göndermeden önce kanalın sahibini doğrular.
 
 İstek:
 ```json
@@ -77,7 +84,7 @@ Masaüstü ve telefon aynı tipleri kullanır.
 
 `summary_params` maskelenmiş değerler taşır. Cümle arayüz dilinde kurulur.
 
-Masaüstü olayları: `mode.changed`, `session.changed`, `event.added`, `approval.changed`, `usage.changed`, `connection.changed`, `terminal.output`, `pairing.requested`.
+Masaüstü olayları: `mode:changed`, `session:changed`, `event:added`, `approval:changed`, `usage:changed`, `connection:changed`, `terminal:output`, `pairing:requested`. Tauri olay adında noktaya izin vermez; telefonun `/stream` adları noktalıdır.
 
 ## Telefon HTTP
 0.3 sürümünde gelir.

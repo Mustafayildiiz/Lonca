@@ -4,7 +4,7 @@ tags:
   - proje/lonca
   - tur/dokuman
 created: 2026-12-24
-updated: 2026-12-31
+updated: 2027-01-02
 ---
 
 ⬆️ [[Lonca]]
@@ -104,6 +104,12 @@ Kaynaklar: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https:/
 - Bash için tree-sitter-bash, PowerShell için tree-sitter-powershell kullanılır.
 - Agent'ın bildirdiği araç adı kabuğu kesin göstermez; Codex Windows'ta her kabuk komutunu `Bash` adıyla bildirebilir. Kabuk belirsizse iki ayrıştırıcı da çalışır ve yüksek seviye alınır.
 - `cmd /c`, `powershell -Command` ve `bash -c` içindeki metin yeniden ayrıştırılır. Ayrıştırma hatası sonucu en az RISKY yapar.
+- Ağaçta hata olmaması güven sayılmaz (S8, K39). Komut iki koşul birlikte sağlanırsa SAFE olur: ham metnin tamamı izinli biçime uyar ve her parça, alt komutu ve argümanlarıyla, bir SAFE kuralıyla eşleşir. Uymayan metin çözümlenemeyen sayılır. Ağaçta görülen RISKY ve DANGEROUS geçerli kalır.
+- İzinli biçim:
+  - Sözcük: ASCII harf ve rakam, Türkçe harfler, `_ . / : = , + -`; `@` yalnızca sözcük içinde. `\` yalnızca kabuğun PowerShell olduğu kesinse. Komut adı yalnızca ASCII'dir.
+  - Düz tek tırnak içinde ASCII metin; düz çift tırnak içinde `$`, ters tırnak ve `\` olmayan ASCII metin.
+  - Ayırıcı: boşluk, `;`, `&&`, `||`, `|`, LF ve CRLF.
+  - Değişken, yorum, yönlendirme, `--%`, tek başına CR ve diğer her karakter biçimi bozar.
 
 ## Kritik işlem için ek bilgi
 `lonca-core` dosya okumaz; şu bilgileri çağıran taraf (uygulama ya da hook) verir ve yalnızca gerektiğinde toplar: geçerli dal, ana dal, hedefin gerçek yolu, hedefi Git'in yok sayıp saymadığı, agent'ın izin modu, çalıştırılan dosyanın Git'te izlenip izlenmediği ve son kayıttan farklı olup olmadığı, paketin projede kurulu olup olmadığı, uzak adresin projede kayıtlı olup olmadığı. Birleşik komuttaki `cd` hedef yola eklenir. Toplam 1 saniye içinde alınamayan bilgi "bilinmiyor" sayılır ve işlem kritik olur (R72). Git bilgisi tek çağrıda toplanır. Bu süre yalnızca RISKY işlemde harcanır; R52'deki sınır SAFE işlem içindir.
