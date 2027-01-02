@@ -15,12 +15,14 @@ test.each([
   ['/mnt/c/Users/ayse', 'user folder'],
   ['"/home/ayse/app"', 'user folder'],
   ['/Users/ayse', 'user folder'],
+  ['"first\\n/c/Users/ayse"', 'user folder'],
   ['projects\\\\C--Projeler-App\\\\a.jsonl', 'path in a folder name'],
   ['ayse@mail.example.org', 'email address'],
   // Joined here, so the secret scan of the repository does not find a key.
   [`${'sk-'}ant-api03-abcdefghijkl`, 'key'],
   [`${'gh'}p_abcdefghijklmnop`, 'key'],
   ['"access_token": "abc"', 'key'],
+  ['"x-api-key": "abc"', 'key'],
   ['"stdout": "{\\"access_token\\": \\"abc\\"}"', 'key'],
   ['Authorization: Bearer abcdefgh1234', 'key'],
 ])('finds a leak in %s', (text, kind) => {
@@ -39,6 +41,7 @@ test('accepts the placeholders', () => {
 
 test('other absolute paths are leaks in agent events only', () => {
   expect(kinds('"C:\\\\Projeler\\\\App"')).toEqual(['path']);
+  expect(kinds('"first\\r\\nC:\\\\Projeler"')).toEqual(['path']);
   expect(kinds('cd /c/Projeler/App')).toEqual(['path']);
   expect(kinds('cd /mnt/c/Projeler/App')).toEqual(['path']);
   expect(kinds('del C:\\Windows\\System32', SAMPLE)).toEqual([]);

@@ -5,18 +5,18 @@ import { hostname, userInfo } from 'node:os';
 import { join } from 'node:path';
 
 // The allowed placeholders are listed in fixtures/README.md. A separator may repeat, because JSON
-// doubles the backslash.
+// doubles the backslash, and a path may directly follow an escaped line break.
 const RULES = [
   [
     'user folder',
-    /(?<![\w.])(?:\/?[a-z]:|\/mnt)?[\\/]+(?:[a-z][\\/]+)?(?:users|home)[\\/]+(?!user\b(?![.-])|public\b)[^\\/\s"'<>|]/i,
+    /(?:(?<![\w.])|(?<=\\[nrt]))(?:\/?[a-z]:|\/mnt)?[\\/]+(?:[a-z][\\/]+)?(?:users|home)[\\/]+(?!user\b(?![.-])|public\b)[^\\/\s"'<>|]/i,
   ],
   ['path in a folder name', /(?<![\w-])[a-z]--(?!work-project\b)\w[\w-]*/i],
   ['email address', /[\w.+-]+@(?!example\.com\b)[\w-]+(?:\.[\w-]+)+/i],
   ['key', /\b(?:sk-|gh[opsur]_|github_pat_|xox[a-z]-|AKIA|AIza|eyJ)[\w-]{10,}|PRIVATE KEY-----/],
   [
     'key',
-    /(?:token|secret|password|api_?key|authorization|cookie)\\*"\s*:\s*\\*"(?!(?:bearer\s+)?REDACTED\b)[^"\\]/i,
+    /(?:token|secret|password|api[_-]?key|authorization|cookie)\\*"\s*:\s*\\*"(?!(?:bearer\s+)?REDACTED\b)[^"\\]/i,
   ],
   ['key', /\bbearer\s+(?!REDACTED\b)[\w.~+/-]{8,}/i],
 ];
@@ -24,7 +24,7 @@ const RULES = [
 const AGENT_RULES = [
   [
     'path',
-    /(?<![\w.])(?:[a-z]:|(?:\/mnt)?\/[a-z](?=\/))[\\/]+(?!users[\\/]|work[\\/]+project\b)\w/i,
+    /(?:(?<![\w.])|(?<=\\[nrt]))(?:[a-z]:|(?:\/mnt)?\/[a-z](?=\/))[\\/]+(?!users[\\/]|work[\\/]+project\b)\w/i,
   ],
 ];
 const AGENT_FOLDER = /^fixtures[\\/](?:claude-code|codex|copilot)[\\/]/;
