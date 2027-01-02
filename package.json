@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "tauri dev",
+    "latency": "tauri build --no-bundle -- --profile latency && cargo bench -p lonca-hook --bench latency --profile latency",
     "test": "vitest run"
   },
   "dependencies": {
